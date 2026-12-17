@@ -1,12 +1,5 @@
 # Olist E-Commerce Business — Probability and Statistics
 
-Individual semester project applying probability and descriptive statistics to real Brazilian e-commerce transactions.
-
-**Student:** Abdul Qadeer (233614) | **Instructor:** Dr. Zubair Akbar  
-**Subject:** Probability and Statistics | **Institution:** Air University, Multan Campus
-
-The statistical interpretation builds upon the existing Excel and Power BI work by Aleeza Habib ([original project](https://github.com/aleezahabib33/Olist_Ecommerce_Project)). The analytical artifacts are retained unchanged; this semester submission focuses on statistical calculations and interpretation.
-
 ## Research questions and method
 
 What is the empirical probability of delivery and delay? How frequent are repeat customers? How are review scores distributed, and how do averages differ by delivery outcome?
