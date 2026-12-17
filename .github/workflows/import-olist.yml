@@ -1,0 +1,48 @@
+name: Import verified Olist project files
+on:
+  push:
+    paths:
+      - '.github/workflows/import-olist.yml'
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download pinned public source and verify original file hashes
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 'https://codeload.github.com/aleezahabib33/Olist_Ecommerce_Project/zip/723adb0a5a8191db3278d22b0e8241cd3f7e5c5c' -o "$RUNNER_TEMP/source.zip"
+          python - <<'PY'
+          import zipfile, hashlib, pathlib, os
+          expected = {
+              '01_Dataset/olist_customers_dataset.csv': '983a422239e1712ded753b3bf9ecf47dc73f144d306029dcfa99e70a226883d2',
+              '01_Dataset/olist_geolocation_dataset.csv': 'b514f6fc991b9566aeba02aa5d67e2c3630f034b60a0e05aa0d082a3b66d88d6',
+              '01_Dataset/olist_order_items_dataset.csv': '0bc4d068c4fe38cbb01bd90e8746e3c613fe7b4baef75fab7b0e329701c3e279',
+              '01_Dataset/olist_order_payments_dataset.csv': '4f713964f2815dbbaa40b9488268c55aac3627bfce5aa96cf58d1f3616de3cc0',
+              '01_Dataset/olist_order_reviews_dataset.csv': '81336b6e5183133b632a3d9ed899428e33430987fa540926a6daa8b4a2157598',
+              '01_Dataset/olist_orders_dataset.csv': '8df58ef3d2d7e9944010f7beecd9b75367f5588ec6e3c91cec19ae3345ef9ecf',
+              '01_Dataset/olist_products_dataset.csv': '3e6569628a17fbc75fd206ee357b59e20364b9afa90f5b6cd5b4d624c58aa9cc',
+              '01_Dataset/olist_sellers_dataset.csv': '1f643d2b950373b85735e7794b20986f528d7a000432e7c6f9bcbb44d0846a0e',
+              '01_Dataset/product_category_name_translation.csv': '9da093e114e517534d7a6903b253b0d24a582830b99ea9e8ef48a90b79d60967',
+              '02_Excel_Analysis/Olist_Excel_Analysis.xlsx': '7840ffe1bf84da02beaf7f4c585f292db12b0c99a827d943fc145e6cc135f33a',
+              '03_PowerBi_Dashboard/Olist_ECommerce_Analytics.pbix': 'e6c9ba1dca0c4a2895b50cb329fd88276620b61225f9643a189f2dc30798271f',
+          }
+          with zipfile.ZipFile(pathlib.Path(os.environ['RUNNER_TEMP']) / 'source.zip') as z:
+              for name, digest in expected.items():
+                  matches = [n for n in z.namelist() if n.split('/',1)[-1] == name]
+                  assert len(matches) == 1, name
+                  data = z.read(matches[0])
+                  assert hashlib.sha256(data).hexdigest() == digest, name
+                  p = pathlib.Path(name)
+                  p.parent.mkdir(parents=True, exist_ok=True)
+                  p.write_bytes(data)
+                  print('Verified:', name)
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- 01_Dataset 02_Excel_Analysis 03_PowerBi_Dashboard
+          git commit -m "Import eleven verified dataset and analysis files"
+          git push origin HEAD:main
